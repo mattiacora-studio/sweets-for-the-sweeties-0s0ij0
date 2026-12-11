@@ -12,6 +12,8 @@
     else {
       try { sessionStorage.setItem('sfts-intro', '1'); } catch (e) {}
       var bars = intro.querySelector('.bars');
+      var note = intro.querySelector('.skipnote');
+      if (note && !window.matchMedia('(pointer: coarse)').matches) note.textContent = 'Click or press Esc to skip';
       var w = window.innerWidth < 700 ? 30 : 64;
       var n = Math.max(9, Math.ceil(window.innerWidth / w));
       var step = Math.min(40, 900 / n);
@@ -211,4 +213,15 @@
     }, { threshold: 0.01 });
     ctas.forEach(function (c) { ctaObs.observe(c); });
   }
+
+  /* Menu rows: hide the dotted leader when a long name wraps, so no stub is left behind */
+  var lines = document.querySelectorAll('.line');
+  var fitLines = function () {
+    lines.forEach(function (l) {
+      var n = l.querySelector('.name'); if (!n) return;
+      var lh = parseFloat(getComputedStyle(n).lineHeight) || n.offsetHeight;
+      l.classList.toggle('is-wrapped', n.offsetHeight > lh * 1.5);
+    });
+  };
+  if (lines.length) { fitLines(); window.addEventListener('resize', fitLines); if (document.fonts) document.fonts.ready.then(fitLines); }
 })();
