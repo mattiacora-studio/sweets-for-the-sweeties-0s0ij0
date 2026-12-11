@@ -179,6 +179,11 @@
   var vv = window.visualViewport;
   var setVV = function () { if (vv) { root.style.setProperty('--vv-h', vv.height + 'px'); root.style.setProperty('--vv-top', vv.offsetTop + 'px'); } };
   if (vv) { vv.addEventListener('resize', setVV); vv.addEventListener('scroll', setVV); setVV(); }
+  /* If the keyboard finishes opening late, bring the focused field back above the Send bar */
+  if (vv) vv.addEventListener('resize', function () {
+    var el = document.activeElement;
+    if (root.classList.contains('kb-open') && el && el.matches && el.matches('input:not([type=radio]):not([type=checkbox]), textarea, select')) el.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+  });
   var typing = function (el) { return el && el.matches && el.matches('input:not([type=radio]):not([type=checkbox]), textarea, select'); };
   document.addEventListener('focusin', function (e) {
     var el = e.target;
@@ -194,4 +199,16 @@
     b.addEventListener('pointerdown', function (e) { e.preventDefault(); });
     b.addEventListener('click', function (e) { e.preventDefault(); if (form) form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); });
   });
+
+  /* Phone bar: hidden while a filled Order button on the page is on screen, so it never repeats it (design-standard 4) */
+  var pbar = document.querySelector('[data-pbar]');
+  var ctas = document.querySelectorAll('[data-cta]');
+  if (pbar && ctas.length && 'IntersectionObserver' in window) {
+    var seen = new Set();
+    var ctaObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target); });
+      pbar.classList.toggle('is-hidden', seen.size > 0);
+    }, { threshold: 0.01 });
+    ctas.forEach(function (c) { ctaObs.observe(c); });
+  }
 })();
